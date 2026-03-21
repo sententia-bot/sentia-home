@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LAB CONTROL</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --border: #252525;
+    --text: #c8c8c8;
+    --text-dim: #555;
+    --accent: #c33;
+    --accent-glow: rgba(204, 51, 51, 0.25);
+    --green: #2a2;
+    --green-glow: rgba(34, 170, 34, 0.3);
+    --amber: #b80;
+    --amber-glow: rgba(187, 136, 0, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-size: 0.75rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 400;
+    margin-bottom: 0.25rem;
+  }
+
+  header .title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; max-width: 680px; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover { border-color: #333; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .node-name {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .node-ip {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  .status-dot.ready {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+
+  .status-dot.notready {
+    background: var(--text-dim);
+  }
+
+  .status-dot.unknown {
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+
+  .status-label {
+    color: var(--text-dim);
+  }
+
+  .status-label.ready { color: var(--green); }
+  .status-label.unknown { color: var(--amber); }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-boot {
+    background: #0f1a0f;
+    color: var(--green);
+    border-color: #1a2e1a;
+  }
+
+  .btn-boot:hover {
+    background: #142014;
+    border-color: var(--green);
+    box-shadow: 0 0 15px rgba(34, 170, 34, 0.15);
+  }
+
+  .btn-boot:active {
+    transform: scale(0.97);
+    background: #1a2e1a;
+  }
+
+  .btn-shutdown {
+    background: #1a0f0f;
+    color: var(--accent);
+    border-color: #2e1a1a;
+  }
+
+  .btn-shutdown:hover {
+    background: #201414;
+    border-color: var(--accent);
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  .btn-shutdown:active {
+    transform: scale(0.97);
+    background: #2e1a1a;
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .btn .spinner {
+    display: none;
+    width: 12px;
+    height: 12px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin: 0 auto;
+  }
+
+  .btn.loading .label { display: none; }
+  .btn.loading .spinner { display: inline-block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error { border-color: var(--accent); color: var(--accent); }
+  .toast.success { border-color: var(--green); color: var(--green); }
+
+  footer {
+    margin-top: 3rem;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Arrakeen Cluster</h1>
+  <div class="title">LAB CONTROL</div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="toast" id="toast"></div>
+
+<footer>SENTENTIA // ARRAKEEN</footer>
+
+<script>
+const grid = document.getElementById('grid');
+const toast = document.getElementById('toast');
+let toastTimer;
+
+function showToast(msg, type = 'success') {
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.className = 'toast', 2500);
+}
+
+function createCard(node) {
+  const statusClass = node.status.toLowerCase() === 'ready' ? 'ready'
+    : node.status.toLowerCase() === 'notready' ? 'notready' : 'unknown';
+  const statusText = node.status === 'Ready' ? 'ONLINE' : node.status === 'NotReady' ? 'OFFLINE' : 'UNKNOWN';
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.node = node.name;
+  card.innerHTML = `
+    <div class="card-header">
+      <div>
+        <div class="node-name">${node.name}</div>
+        <div class="node-ip">${node.ip}</div>
+      </div>
+      <div class="status">
+        <div class="status-dot ${statusClass}"></div>
+        <span class="status-label ${statusClass}">${statusText}</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-boot" onclick="sendCommand('${node.name}', 'wake')">
+        <span class="label">BOOT</span>
+        <span class="spinner"></span>
+      </button>
+      <button class="btn btn-shutdown" onclick="sendCommand('${node.name}', 'sleep')">
+        <span class="label">SHUTDOWN</span>
+        <span class="spinner"></span>
+      </button>
+    </div>
+  `;
+  return card;
+}
+
+async function loadNodes() {
+  try {
+    const res = await fetch('/api/nodes');
+    const nodes = await res.json();
+    grid.innerHTML = '';
+    nodes.forEach(n => grid.appendChild(createCard(n)));
+  } catch (e) {
+    showToast('Failed to load nodes', 'error');
+  }
+}
+
+async function sendCommand(machine, action) {
+  const endpoint = action === 'wake' ? `/api/wake/${machine}` : `/api/sleep/${machine}`;
+  const card = document.querySelector(`[data-node="${machine}"]`);
+  const btn = card.querySelector(action === 'wake' ? '.btn-boot' : '.btn-shutdown');
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(endpoint, { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      showToast(`${machine} → ${action.toUpperCase()} sent`, 'success');
+    } else {
+      showToast(`${machine}: ${data.error || 'Failed'}`, 'error');
+    }
+  } catch (e) {
+    showToast(`${machine}: Network error`, 'error');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    // Refresh status after a short delay
+    setTimeout(loadNodes, 3000);
+  }
+}
+
+// Initial load + periodic refresh
+loadNodes();
+setInterval(loadNodes, 15000);
+</script>
+</body>
+</html>

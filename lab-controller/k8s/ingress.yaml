@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab-controller
+  namespace: sietch-sentia
+  labels:
+    app: lab-controller
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: control.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab-controller
+                port:
+                  number: 80

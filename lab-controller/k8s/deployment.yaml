@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-controller
+  namespace: sietch-sentia
+  labels:
+    app: lab-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lab-controller
+  template:
+    metadata:
+      labels:
+        app: lab-controller
+    spec:
+      serviceAccountName: lab-controller
+      containers:
+        - name: app
+          image: ghcr.io/sententia-bot/lab-controller:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: WOL_URL
+              value: "http://wol.default.svc.cluster.local"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 30
