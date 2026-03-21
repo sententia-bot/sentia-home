@@ -15,7 +15,6 @@ spec:
       labels:
         app: lab-controller
     spec:
-      serviceAccountName: lab-controller
       containers:
         - name: app
           image: ghcr.io/sententia-bot/lab-controller:latest

@@ -1,12 +1,6 @@
 FROM python:3.12-alpine
 
-# Install kubectl
-RUN apk add --no-cache curl && \
-    ARCH=$(uname -m) && \
-    case "$ARCH" in aarch64) KARCH=arm64;; x86_64) KARCH=amd64;; *) KARCH=amd64;; esac && \
-    curl -LO "https://dl.k8s.io/release/v1.30.0/bin/linux/${KARCH}/kubectl" && \
-    chmod +x kubectl && mv kubectl /usr/local/bin/ && \
-    apk del curl
+RUN apk add --no-cache iputils
 
 WORKDIR /app
 COPY requirements.txt .

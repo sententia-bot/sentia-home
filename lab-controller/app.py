@@ -1,9 +1,8 @@
-"""Lab Controller — backend proxy for WOL service + K8s node status."""
+"""Lab Controller — backend proxy for WOL service + node ping status."""
 
 import os
-import json
 import subprocess
-from flask import Flask, jsonify, send_file, request
+from flask import Flask, jsonify, send_file
 import requests
 
 app = Flask(__name__)
@@ -16,17 +15,16 @@ NODES = [
 ]
 
 
-def get_node_status(node_name: str) -> str:
-    """Query kubectl for node Ready condition."""
+def check_alive(ip: str) -> bool:
+    """Ping check — 1 packet, 2s timeout."""
     try:
         result = subprocess.run(
-            ["kubectl", "get", "node", node_name, "-o",
-             "jsonpath={.status.conditions[?(@.type=='Ready')].status}"],
-            capture_output=True, text=True, timeout=5,
+            ["ping", "-c", "1", "-W", "2", ip],
+            capture_output=True, timeout=5,
         )
-        return "Ready" if result.stdout.strip() == "True" else "NotReady"
+        return result.returncode == 0
     except Exception:
-        return "Unknown"
+        return False
 
 
 @app.route("/")
@@ -38,11 +36,11 @@ def index():
 def nodes():
     result = []
     for node in NODES:
-        status = get_node_status(node["name"])
+        alive = check_alive(node["ip"])
         result.append({
             "name": node["name"],
             "ip": node["ip"],
-            "status": status,
+            "status": "Online" if alive else "Offline",
         })
     return jsonify(result)
 

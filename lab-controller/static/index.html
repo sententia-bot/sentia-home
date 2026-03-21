@@ -275,9 +275,9 @@ function showToast(msg, type = 'success') {
 }
 
 function createCard(node) {
-  const statusClass = node.status.toLowerCase() === 'ready' ? 'ready'
-    : node.status.toLowerCase() === 'notready' ? 'notready' : 'unknown';
-  const statusText = node.status === 'Ready' ? 'ONLINE' : node.status === 'NotReady' ? 'OFFLINE' : 'UNKNOWN';
+  const statusClass = node.status === 'Online' ? 'ready'
+    : node.status === 'Offline' ? 'notready' : 'unknown';
+  const statusText = node.status === 'Online' ? 'ONLINE' : node.status === 'Offline' ? 'OFFLINE' : 'UNKNOWN';
 
   const card = document.createElement('div');
   card.className = 'card';
